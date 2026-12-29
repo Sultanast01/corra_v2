@@ -47,8 +47,8 @@ You need **Python 3.10 or newer**.
 
 ```bash
 # 1. Get the code
-git clone https://github.com/<your-org>/corra.git
-cd corra
+git clone https://github.com/Sultanast01/corra_v2.git
+cd corra_v2
 
 # 2. Create a virtual environment and install the libraries
 python -m venv .venv

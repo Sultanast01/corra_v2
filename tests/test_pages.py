@@ -212,3 +212,15 @@ def test_tab_bar_icons_are_built_for_animation(ada, browser):
     for k in ("home:", "pay:", "card:", "save:", "me:"):
         assert k in js
     assert "prefers-reduced-motion" in js
+
+
+def test_demo_people_show_photos_and_others_show_initials(app):
+    """The five demo people get their photo in the round avatar; anyone else keeps their initials."""
+    with app.test_request_context():
+        face = app.jinja_env.filters["face"]
+        assert face("NGOZI ADEYEMI").endswith("img/people/ngozi.jpg")
+        assert face("  adaeze   nwosu ") .endswith("img/people/adaeze.jpg")
+        assert face("Bola Ahmed") is None
+    client = app.test_client()
+    for n in ("adaeze", "chidinma", "fatima", "ngozi", "tunde"):
+        assert client.get(f"/static/img/people/{n}.jpg").status_code == 200

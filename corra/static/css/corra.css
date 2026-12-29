@@ -527,3 +527,7 @@ html[data-theme] .art-card { background: radial-gradient(90% 90% at 80% 10%, var
 .tabbar a:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 12px; }
 /* Coral text this small needs a deeper shade to stay readable on white (5:1); the pill keeps the bright coral tint. */
 html[data-theme="indigo"] .tabbar a.on { color: #C8391B !important; }
+
+/* Demo people photos inside the round avatar */
+.mono.ph { background: #E9EBEF; }
+.mono.ph img.face { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }

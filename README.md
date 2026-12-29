@@ -27,6 +27,8 @@ Corra is a website that behaves like a mobile banking app. You can:
 - **Earn rewards**: 1% cashback on airtime, data and electricity (5% on Wednesdays, up to ₦20 a payment), ₦50 weekly goals, and a referral code. When a friend joins with your code and pays their first bill of ₦300 or more, you both get ₦500. Cash out to your main account any time.
 - **Find anything fast**: a Services page with every feature as a tile, and a search box that understands words like "nepa", "recharge" or "pin".
 
+The five demo people (Adaeze, Chidinma, Ngozi, Tunde and Fatima) have profile photos from Pexels (free to use under the Pexels licence), so the screens feel real. Anyone who signs up sees their initials instead.
+
 The look is Corra's own: a light background with indigo as the main colour and coral for the things you tap, a bold indigo balance card, and five tabs (Home, Payments, Cards, Savings, Account). The colours are a theme (`data-theme` on the page), so a different palette is a few lines of CSS.
 - **An animated tab bar**: each tab icon plays its own little animation when tapped (the roof drops onto the house, the arrows swap, the card flips, a coin drops into the piggy bank, the head pops up), and a coral pill slides from the tab you left to the one you opened. It is switched off for people who turn on reduced motion.
 - **A branded opening**: a three-second intro plays once per visit. The cowry shell drops in and opens, a pearl and coral light appear, small cowries burst out, and "corra." slides in. It plays through without a skip button, and it is switched off for people who turn on reduced motion.
@@ -47,8 +49,8 @@ You need **Python 3.10 or newer**.
 
 ```bash
 # 1. Get the code
-git clone https://github.com/<your-org>/corra.git
-cd corra
+git clone https://github.com/Sultanast01/corra_v2.git
+cd corra_v2
 
 # 2. Create a virtual environment and install the libraries
 python -m venv .venv
@@ -76,7 +78,7 @@ A second demo user, Chidinma (08031234567), has the same password and PIN, so yo
 pytest
 ```
 
-The 80 tests cover the money rules: no overspending even with 30 transfers at once, no double charges, refunds and PIN lockout. They also cover pockets, bills, cards (valid card numbers that are never stored), rewards (cashback, referrals and goals that can never pay twice), logging out other devices, validation, file import and export, the chart, and every page of the website, submitted with the token each form carries, just like a browser.
+The 81 tests cover the money rules: no overspending even with 30 transfers at once, no double charges, refunds and PIN lockout. They also cover pockets, bills, cards (valid card numbers that are never stored), rewards (cashback, referrals and goals that can never pay twice), logging out other devices, validation, file import and export, the chart, and every page of the website, submitted with the token each form carries, just like a browser.
 
 ## Technology (as recommended in the brief)
 

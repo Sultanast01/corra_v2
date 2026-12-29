@@ -522,6 +522,17 @@ def register_blueprints(app) -> None:
         parts = [p for p in str(name or "Corra").replace("-", " ").split() if p[0].isalpha()]
         return ("".join(p[0] for p in parts[:2]) or "C").upper()
 
+    # Demo people only: real sign-ups keep their initials, because we have no photo of them.
+    DEMO_FACES = {"ADAEZE NWOSU": "adaeze", "CHIDINMA OKAFOR": "chidinma", "NGOZI ADEYEMI": "ngozi",
+                  "TUNDE BAKARE": "tunde", "FATIMA BELLO": "fatima"}
+
+    @app.template_filter("face")
+    def face(name):
+        """The photo URL for one of the demo people, or None so the template falls back to initials."""
+        key = " ".join(str(name or "").upper().split())
+        slug = DEMO_FACES.get(key)
+        return url_for("static", filename=f"img/people/{slug}.jpg") if slug else None
+
     @app.template_filter("tone")
     def tone(name):
         """A stable colour per counterparty, so the same person always gets the same avatar colour."""

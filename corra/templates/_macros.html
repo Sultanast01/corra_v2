@@ -5,7 +5,7 @@
 {%- endmacro %}
 
 {% macro mono(name, size='', badge=None) -%}
-<span class="mono {{ size }}" aria-hidden="true">{{ name|initials }}{% if badge %}<span class="bk">{{ icon(badge, 11, 'fill') }}</span>{% endif %}</span>
+{% set pic = name|face %}<span class="mono {{ size }}{{ ' ph' if pic }}" aria-hidden="true">{% if pic %}<img class="face" src="{{ pic }}" alt="" width="56" height="56" loading="lazy" decoding="async">{% else %}{{ name|initials }}{% endif %}{% if badge %}<span class="bk">{{ icon(badge, 11, 'fill') }}</span>{% endif %}</span>
 {%- endmacro %}
 
 {% macro cat(kind, ico, lg=False) -%}

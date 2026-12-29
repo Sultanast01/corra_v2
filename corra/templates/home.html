@@ -1,0 +1,66 @@
+{% extends "base.html" %}{% from "_macros.html" import money, mono, cat, activity, setting %}
+{% set active_tab = "Home" %}
+{% block title %}Home{% endblock %}
+{% block body %}
+<header class="topbar">
+  <a class="who" href="{{ url_for('web.account') }}" aria-label="Your profile">{{ mono(g.user.full_name) }}
+    <span><b style="display:block;font-size:15px">Hi, {{ g.user.first_name }}</b><span class="lvl">Tier {{ g.account.tier }}</span></span></a>
+  <a class="iconbtn" href="{{ url_for('web.account') }}#help" aria-label="Help and support">{{ icon('headset', 22) }}</a>
+  <a class="iconbtn" href="{{ url_for('web.notifications') }}" aria-label="Notifications{{ ', %d new'|format(g.unread) if g.unread }}">{{ icon('bell', 22) }}{% if g.unread %}<span class="dot"></span>{% endif %}</a>
+</header>
+<div class="pad stack g8" style="padding-top:0">
+  {% if g.account.status != 'active' %}<a class="notice bad" href="{{ url_for('web.security') }}">{{ icon('snowflake', 20, 'fill') }}<span><b>Your account is frozen.</b> Nothing can leave it until you unfreeze it in Security.</span></a>{% endif %}
+
+  <section class="balance-card rise" aria-label="Main account">
+    <div class="hrow between"><span class="small muted-w">Available balance</span>
+      <span class="small hrow g4 muted-w"><span class="acct">{{ g.account.account_number }}</span>
+        <button class="iconbtn" type="button" data-copy="{{ g.account.account_number }}" aria-label="Copy account number" style="width:28px;height:28px;background:none;color:#fff">{{ icon('copy', 16) }}</button></span></div>
+    <div class="hrow g8" style="margin-top:2px">
+      <span id="balance-amount" style="font-size:34px;line-height:42px">{{ money(g.account.balance) }}</span>
+      <button class="iconbtn" id="toggle-balance" type="button" aria-pressed="false" aria-label="Hide balance" style="width:34px;height:34px;background:none;color:rgba(255,255,255,.85)">{{ icon('eyeslash', 20) }}</button>
+    </div>
+    <div class="small muted-w">Corra MFB · updated just now</div>
+    <div class="hrow g8" style="margin-top:14px">
+      <a class="pillbtn solid" href="{{ url_for('web.add_money') }}">{{ icon('plus', 16) }}Add money</a>
+      <a class="pillbtn" href="{{ url_for('web.transactions') }}">{{ icon('clockcounterclockwise', 16) }}History</a>
+      <a class="pillbtn" href="{{ url_for('web.transfer') }}" style="margin-left:auto">{{ icon('paperplanetilt', 16) }}Send</a>
+    </div>
+  </section>
+
+  <div class="svc-head"><span>Services</span><a href="{{ url_for('web.services') }}">See all</a></div>
+  <nav class="svc-grid" aria-label="Services" style="margin-top:-2px">
+    {% for ep, args, label, ico in [('web.transfer', {}, 'Transfer', 'arrowsleftright'), ('web.bills_airtime', {}, 'Airtime', 'phonecall'), ('web.bills_data', {}, 'Data', 'devicemobile'), ('web.bills_electricity', {}, 'Electricity', 'lightning'), ('web.savings', {}, 'Savings', 'piggybank'), ('web.cards', {}, 'Card', 'creditcard'), ('web.statement', {}, 'Statement', 'filetext'), ('web.services', {}, 'More', 'squaresfour')] %}
+    <a class="svc" href="{{ url_for(ep, **args) }}">{{ icon(ico, 24) }}{{ label }}</a>
+    {% endfor %}
+  </nav>
+
+  <div class="svc-head"><span>Rewards</span><a href="{{ url_for('web.rewards') }}">Open</a></div>
+  <div class="tiles" style="margin-top:-2px">
+    <a class="rw-tile" href="{{ url_for('web.rewards') }}"><span class="art" style="background:rgba(61,214,140,.14);color:var(--pos)">{{ icon('coins', 22, 'fill') }}</span>
+      <span class="small muted">Cashback to claim</span><span class="v">{{ rw.balance }}</span></a>
+    <a class="rw-tile" href="{{ url_for('web.rewards', tab='referrals') }}"><span class="art" style="background:rgba(196,181,253,.16);color:#C4B5FD">{{ icon('megaphone', 22, 'fill') }}</span>
+      <span class="small muted">Referrals earned</span><span class="v">{{ rw.referral_total }}</span></a>
+  </div>
+
+  {% if setup_left %}
+  {% set next = setup|rejectattr('done')|first %}
+  <div class="svc-head"><span>Your to-do list</span><a href="#todo-all" data-reveal="todo-all">See all</a></div>
+  <a class="todo" href="{{ next.href }}" style="margin-top:-2px"><span class="art">{{ icon('target', 30, 'duo') }}</span>
+    <span style="flex:1;min-width:0"><span class="n"><b>{{ setup|selectattr('done')|list|length }}</b>/{{ setup|length }}</span>
+      <b style="display:block;font-size:16px">{{ next.title }}</b></span>{{ icon('caretright', 18) }}</a>
+  <details class="card flush" id="todo-all"><summary class="visually-hidden">All set-up steps</summary>
+    {% for s in setup %}{% set done_badge %}<span class="badge b-pos">{{ icon('check', 12, 'fill') }}Done</span>{% endset %}{{ setting(s.icon, s.title, s.sub, done_badge if s.done else 'chev', 'in' if s.done else 'brand', None if s.done else s.href) }}{% endfor %}
+  </details>
+  {% endif %}
+
+  <div class="svc-head"><span>Recent transactions</span><a href="{{ url_for('web.transactions') }}">View all</a></div>
+  <div style="margin-top:-20px">{{ activity(recent, 'No transactions yet. Add money to get started.') }}</div>
+
+  <div class="svc-head"><span>Do more with Corra</span></div>
+  <a class="promo" href="{{ url_for('web.rewards') }}" style="margin-top:-2px">
+    <span style="flex:1"><b style="display:block;font-size:16px">{{ '5% cashback today' if rw_rate == 5 else 'Cashback on every bill' }}</b>
+      <span class="small" style="display:block;opacity:.8;margin:4px 0 8px">Get up to ₦20 back on airtime, data and electricity. {{ 'It’s Wednesday, so it’s 5%.' if rw_rate == 5 else '1% every day, 5% on Wednesdays.' }}</span>
+      <b class="small" style="color:#9DBBFF">See your rewards</b></span>
+    <span class="art" style="width:64px;height:64px">{{ icon('gift', 34, 'duo') }}</span></a>
+</div>
+{% endblock %}

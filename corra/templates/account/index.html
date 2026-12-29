@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% from "_macros.html" import bar, mono, setting, csrf %}
+{% set active_tab = "Account" %}
+{% block title %}Profile{% endblock %}
+{% block body %}
+{{ bar('Profile details', url_for('web.home')) }}
+<div class="pad stack g16" style="padding-top:4px">
+  <section class="card" style="padding:18px">
+    <div class="hrow g12" style="padding-bottom:6px">{{ mono(g.user.full_name, 'lg') }}
+      <span style="min-width:0"><b style="font-size:19px;display:block">{{ g.user.full_name }}</b><span class="badge b-brand">Tier {{ g.account.tier }}</span></span></div>
+    <div class="vrow"><span><span class="k">Account number</span><span class="v acct">{{ g.account.account_number }}</span></span>
+      <button class="linkbtn" type="button" data-copy="{{ g.account.account_number }}" style="font-size:14px;font-weight:600">Copy</button></div>
+    <div class="vrow"><span><span class="k">Phone number</span><span class="v acct">{{ g.user.phone }}</span></span><span class="badge b-pos">Verified</span></div>
+    <div class="vrow"><span><span class="k">Email</span><span class="v">{{ g.user.email or 'Not added' }}</span></span>
+      {% if g.user.email %}<span class="badge b-grey">Unverified</span>{% else %}<a class="badge b-neg" href="{{ url_for('web.profile') }}">Add</a>{% endif %}</div>
+    <div class="vrow"><span><span class="k">Member since</span><span class="v">{{ g.user.created_at|datetime('%d %B %Y') if g.user.created_at else '—' }}</span></span></div>
+    <div style="border-top:1px solid var(--line-2);margin-top:4px;padding-top:12px;text-align:center">
+      <a class="linkbtn hrow g8" href="{{ url_for('web.profile') }}" style="justify-content:center;font-weight:600">{{ icon('pencilsimple', 20) }}Edit</a></div>
+  </section>
+
+  <div>
+  <div class="grp">Actions</div>
+  <div class="card flush">
+    {{ setting('gift', 'Refer & earn', 'You both get ₦500', 'chev', 'brand', url_for('web.rewards', tab='referrals')) }}
+    {{ setting('users', 'Saved recipients', (linked[0].label ~ ' and others') if linked else 'People you pay often', 'chev', 'brand', url_for('web.beneficiaries')) }}
+    {{ setting('gauge', 'Limits', 'Tier ' ~ g.account.tier ~ ' · ' ~ g.account.daily_limit|string|replace('.00', '') ~ ' a day', 'chev', 'brand', url_for('web.limits')) }}
+    {{ setting('filetext', 'Statements', 'Download as a spreadsheet', 'chev', 'brand', url_for('web.statement')) }}
+    {{ setting('shieldcheck', 'Security', checklist.done ~ ' of ' ~ checklist.items|length ~ ' checks done · PIN, devices, freeze', 'chev', 'brand', url_for('web.security')) }}
+    {{ setting('bell', 'Notifications', (g.unread ~ ' unread') if g.unread else 'All read', 'chev', 'brand', url_for('web.notifications')) }}
+    {{ setting('chartbar', 'Insights', 'Where your money went', 'chev', 'brand', url_for('web.insights')) }}
+  </div></div>
+  <div id="help">
+  <div class="grp">Help</div>
+  <div class="card flush">
+    {{ setting('headset', 'Help and support', 'help@corra.ng · this is a prototype', '', 'brand') }}
+    {{ setting('info', 'About Corra', 'Coursework project · no real money', '', 'brand') }}
+  </div></div>
+  <form method="post" action="{{ url_for('web.logout') }}">{{ csrf() }}<button class="btn btn-soft btn-neg block" type="submit">{{ icon('signout', 18) }}Log out</button></form>
+  <p class="tiny" style="text-align:center;color:var(--ink-3)">Version 4.0 · prototype · deposits are not real</p>
+</div>
+{% endblock %}

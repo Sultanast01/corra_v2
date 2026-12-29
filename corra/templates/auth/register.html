@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_macros.html" import bar, csrf, field %}
+{% block title %}Open an account{% endblock %}{% block app_class %}white{% endblock %}
+{% block body %}
+{{ bar('', url_for('web.welcome'), '<span class="tiny muted" style="width:40px;text-align:right">1 of 2</span>') }}
+<form method="post" class="pad stack g16" data-once novalidate style="padding-top:8px">
+  {{ csrf() }}
+  <div><h1 class="h1">Let’s open your account</h1><p class="lead" style="margin-top:8px">Use the name on your BVN and the phone number linked to it.</p></div>
+  {{ field('full_name', 'Full name', errors, form.get('full_name'), attrs='autocomplete="name" required') }}
+  {{ field('phone', 'Phone number', errors, form.get('phone'), type='tel', attrs='inputmode="tel" autocomplete="tel" placeholder="0803 456 7812" required') }}
+  {{ field('email', 'Email (optional, for recovery)', errors, form.get('email'), type='email', attrs='autocomplete="email"') }}
+  {{ field('password', 'Password', errors, '', type='password', help='8+ characters with a capital letter and a number', attrs='autocomplete="new-password" required') }}
+  {{ field('confirm_password', 'Confirm password', errors, '', type='password', attrs='autocomplete="new-password" required') }}
+  {{ field('referral_code', 'Referral code (optional)', errors, form.get('referral_code'), help='Got an invite? You both earn ₦500 after your first bill of ₦300 or more', attrs='autocomplete="off" autocapitalize="characters" maxlength="12"', cls='mono-in') }}
+  <button class="btn btn-primary block" type="submit" style="margin-top:8px">Continue</button>
+  <p class="small muted" style="text-align:center">Already have an account? <a class="linkbtn" href="{{ url_for('web.login') }}" style="font-size:14px">Log in</a></p>
+</form>
+{% endblock %}

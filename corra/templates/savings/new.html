@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% from "_macros.html" import bar, field, csrf %}
+{% set active_tab = "Savings" %}
+{% block title %}New pocket{% endblock %}
+{% block body %}
+{{ bar('New pocket', url_for('web.savings')) }}
+<form method="post" novalidate class="pad stack g12" style="padding-top:4px" data-once>
+  {{ csrf() }}
+  <section class="card stack g16">
+    {{ field('name', 'Name', errors, form.get('name'), 'text', '', 'maxlength="30" placeholder="e.g. Rent, School fees, Detty December" autofocus') }}
+    {{ field('goal', 'Goal (optional)', errors, form.get('goal'), 'text', 'We’ll show how close you are', 'inputmode="decimal" placeholder="250000"') }}
+  </section>
+  <fieldset class="card" style="border:0;margin:0"><legend class="label" style="float:left;margin-bottom:10px">Icon</legend>
+    <div class="iconpick" style="clear:both">{% for i in icons %}
+      <label class="choice" title="{{ i }}"><input type="radio" name="icon" value="{{ i }}" {{ 'checked' if form.get('icon') == i }}><span class="visually-hidden">{{ i }}</span>{{ icon(i, 24, 'fill') }}</label>{% endfor %}</div>
+    {% if errors.icon %}<span class="err" role="alert">{{ errors.icon }}</span>{% endif %}
+  </fieldset>
+  <div class="cta" style="margin:8px -16px 0"><button class="btn btn-primary block" type="submit">Create pocket</button></div>
+</form>
+{% endblock %}

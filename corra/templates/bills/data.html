@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% from "_macros.html" import bar, field, csrf %}
+{% set active_tab = "Payments" %}
+{% block title %}Buy data{% endblock %}
+{% block body %}
+{{ bar('Data', url_for('web.bills_home')) }}
+<div class="pad stack g12" style="padding-top:4px">
+  <nav class="chips" aria-label="Network" style="flex-wrap:wrap">{% for code, name in networks.items() %}
+    <a class="chip{{ ' on' if network == code }}" href="{{ url_for('web.bills_data', network=code, period=period, phone=form.get('phone')) }}"{% if network == code %} aria-current="true"{% endif %}>{{ name }}</a>{% endfor %}</nav>
+  <nav class="seg" aria-label="Plan length">{% for p in ['daily', 'weekly', 'monthly'] %}
+    <a href="{{ url_for('web.bills_data', network=network, period=p, phone=form.get('phone')) }}" style="display:flex"><span class="{{ 'on' if period == p }}" style="flex:1">{{ p|title }}</span></a>{% endfor %}</nav>
+  <form method="post" data-once novalidate class="stack g12">
+    {{ csrf() }}<input type="hidden" name="network" value="{{ network }}"><input type="hidden" name="period" value="{{ period }}">
+    {% if errors.form %}<div class="notice bad" role="alert">{{ icon('warningcircle', 20, 'fill') }}<span>{{ errors.form }}</span></div>{% endif %}
+    <fieldset style="border:0;padding:0;margin:0"><legend class="visually-hidden">Choose a plan</legend>
+      <div class="plans">{% for p in plans %}
+        <label class="plan choice"><input type="radio" name="plan" value="{{ p.id }}" {{ 'checked' if form.get('plan') == p.id or (not form.get('plan') and p.tag) }}>
+          {% if p.tag %}<span class="badge b-brand" style="position:absolute;top:-9px;left:10px">{{ p.tag }}</span>{% endif %}
+          <b style="font-size:20px">{{ p.size }}</b><span class="small muted">{{ p.days }} day{{ 's' if p.days > 1 }}</span><span class="tnum" style="font-weight:600;margin-top:6px">{{ p.price|string|replace('.00', '') }}</span></label>{% endfor %}</div>
+      {% if errors.plan %}<span class="err" role="alert">{{ errors.plan }}</span>{% endif %}</fieldset>
+    <section class="card">{{ field('phone', 'Phone number', errors, form.get('phone', g.user.phone), 'tel', '', 'inputmode="tel" maxlength="14" autocomplete="tel"', 'mono-in') }}</section>
+    {% with pay_label = 'Buy data' %}{% include "bills/_pay.html" %}{% endwith %}
+  </form>
+</div>
+{% endblock %}

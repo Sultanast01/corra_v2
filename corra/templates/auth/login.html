@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% from "_macros.html" import bar, csrf %}
+{% block title %}Log in{% endblock %}{% block app_class %}white{% endblock %}
+{% block body %}
+{{ bar('', url_for('web.welcome')) }}
+<form method="post" class="pad stack g20" data-once novalidate style="padding-top:8px">
+  {{ csrf() }}
+  <div><h1 class="h1">Welcome back</h1><p class="lead" style="margin-top:8px">Log in with your phone number and password.</p></div>
+  {% if error %}<div class="notice bad" role="alert">{{ icon('warningcircle', 20, 'fill') }}<span>{{ error }}</span></div>{% endif %}
+  <div class="field"><label for="phone">Phone number</label>
+    <input class="input" id="phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="0803 456 7812" value="{{ phone }}" required></div>
+  <div class="field"><label for="password">Password</label>
+    <input class="input" id="password" name="password" type="password" autocomplete="current-password" required></div>
+  <div class="cta" style="padding:0;margin-top:8px;position:static;background:none">
+    <button class="btn btn-primary block" type="submit">Log in</button>
+    <p class="small muted" style="text-align:center;margin-top:8px">New to Corra? <a class="linkbtn" href="{{ url_for('web.register') }}" style="font-size:14px">Open an account</a></p>
+  </div>
+  <div class="dev"><b>DEMO</b>Phone <span class="acct">08034567812</span> · password Corra2026! · PIN <span class="acct">4829</span> (after <code>flask --app corra seed</code>)</div>
+</form>
+{% endblock %}

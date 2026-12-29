@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% from "_macros.html" import bar, activity %}
+{% block title %}Activity{% endblock %}
+{% block body %}
+{% set right %}<a class="iconbtn" href="{{ url_for('web.statement') }}" aria-label="Statements">{{ icon('filetext', 22) }}</a>{% endset %}
+{{ bar('Activity', url_for('web.home'), right) }}
+<div class="pad stack g12">
+  <form method="get" role="search" class="input-wrap">
+    {% if direction %}<input type="hidden" name="direction" value="{{ direction }}">{% endif %}
+    {{ icon('magnifyingglass', 20) }}<label class="visually-hidden" for="q">Search transactions</label>
+    <input class="input" id="q" name="q" value="{{ q }}" placeholder="Search name, note or reference">
+  </form>
+  <nav class="chips" aria-label="Filter">
+    {% for v, label in [(None, 'All'), ('credit', 'Money in'), ('debit', 'Money out'), ('bills', 'Bills')] %}
+    <a class="chip{{ ' on' if (kind or direction) == v }}" href="{{ url_for('web.transactions', direction=v if v != 'bills' else None, kind='bills' if v == 'bills' else None, q=q or None) }}"{% if (kind or direction) == v %} aria-current="true"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  <div style="margin-top:-12px">{{ activity(items, 'Nothing here. Try another search or filter.') }}</div>
+  <div class="hrow between">
+    {% if page > 1 %}<a class="btn sm btn-soft" href="{{ url_for('web.transactions', page=page-1, direction=direction, kind=kind, q=q or None) }}">Newer</a>{% else %}<span></span>{% endif %}
+    {% if has_more %}<a class="btn sm btn-soft" href="{{ url_for('web.transactions', page=page+1, direction=direction, kind=kind, q=q or None) }}">Older</a>{% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% from "_macros.html" import bar, money, cat %}
+{% set active_tab = "Home" %}
+{% block title %}Insights{% endblock %}
+{% block body %}
+{{ bar('Insights', url_for('web.home')) }}
+{% set cat_icons = {'Food': 'forkknife', 'Transport': 'car', 'Bills': 'lightning', 'Airtime': 'devicemobile', 'Rent': 'house', 'Shopping': 'shoppingbag', 'Entertainment': 'popcorn', 'Family': 'heart', 'Savings': 'piggybank', 'School': 'graduationcap', 'Fees': 'receipt'} %}
+<div class="pad stack g16" style="padding-top:4px">
+  <div class="tiles">
+    <div class="tile"><span class="t">Money in</span><span class="v pos tnum">{{ s.money_in|string|replace('.00', '') }}</span></div>
+    <div class="tile"><span class="t">Money out</span><span class="v tnum">{{ s.money_out|string|replace('.00', '') }}</span></div>
+  </div>
+  <section class="card stack g8">
+    <b style="font-size:15px">Last 6 months</b>
+    <img src="{{ url_for('web.insights_chart') }}" alt="Bar chart of money in and out for each of the last six months" width="480" height="300" style="width:100%;height:auto">
+    <span class="tiny muted">Drawn on the server with Pandas and Matplotlib from {{ s.count }} transactions.</span>
+  </section>
+  <div class="section"><b>Where it went</b></div>
+  <div class="card flush" style="margin-top:-6px">
+    {% for name, value, pct in s.by_category %}
+    <div class="row">{{ cat('grey', cat_icons.get(name, 'tag')) }}
+      <span class="main"><span class="hrow between"><span class="ttl">{{ name }}</span><span class="tnum" style="font-weight:600">{{ value }}</span></span>
+        <span class="meter" style="margin-top:8px" role="img" aria-label="{{ pct }}%"><i style="width:{{ pct }}%"></i></span></span></div>
+    {% else %}<div class="empty">Spend something and we’ll break it down here.</div>{% endfor %}
+  </div>
+</div>
+{% endblock %}

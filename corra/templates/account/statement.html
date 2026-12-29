@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_macros.html" import bar %}
+{% set active_tab = "Account" %}
+{% block title %}Statement{% endblock %}{% block app_class %}white{% endblock %}
+{% block body %}
+{{ bar('Account statement', url_for('web.account')) }}
+<form method="get" action="{{ url_for('web.export_csv') }}" class="pad stack g20" style="padding-top:4px">
+  <p class="lead">Download your transactions as a spreadsheet (CSV) that opens in Excel or Google Sheets. A copy is also kept on the server for audit.</p>
+  <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="label" style="margin-bottom:8px">Period</legend>
+    <div class="chips" style="flex-wrap:wrap">
+      {% for v, label in [('30', 'Last 30 days'), ('90', 'Last 3 months'), ('180', 'Last 6 months'), ('', 'Everything')] %}
+      <label class="chip choice"><input type="radio" name="days" value="{{ v }}" {{ 'checked' if v == '90' }}>{{ label }}</label>
+      {% endfor %}
+    </div></fieldset>
+  <div class="notice info small">{{ icon('info', 20, 'fill') }}<span>Need a stamped PDF for a visa or loan? Open any receipt and choose Print → Save as PDF.</span></div>
+  <div class="cta" style="margin:0 -16px"><button class="btn btn-primary block" type="submit">{{ icon('download', 18) }}Download statement</button></div>
+</form>
+{% endblock %}

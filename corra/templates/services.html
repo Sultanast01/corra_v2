@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf %}
+{% set active_tab = "Home" %}
+{% block title %}All services{% endblock %}
+{% block body %}
+<header class="bar"><span style="width:40px"></span><h1 class="title" style="margin:0">All services</h1><span style="width:40px"></span></header>
+<div class="pad" style="padding-top:4px">
+  <form method="get" role="search" class="input-wrap" data-filter="services">
+    <span class="ic">{{ icon('magnifyingglass', 20) }}</span><label class="visually-hidden" for="q">Search services or settings</label>
+    <input class="input" id="q" name="q" value="{{ q }}" placeholder="Search services or settings" autocomplete="off">
+  </form>
+  <div id="services">
+  {% for group, items in groups.items() %}
+    <section data-group>
+      <h2 class="svc-head" style="margin:0;font-weight:500">{{ group }}</h2>
+      <div class="svc-grid">{% for i in items %}<a class="svc" href="{{ i.href }}" data-words="{{ i.words }}">{{ icon(i.icon, 24) }}{{ i.label }}</a>{% endfor %}
+        {% if group == 'Accounts and settings' and not q %}
+        <form method="post" action="{{ url_for('web.logout') }}" style="display:contents" data-words="logout log out sign out">{{ csrf() }}<button class="svc neg" type="submit">{{ icon('signout', 24) }}Log out</button></form>
+        {% endif %}</div>
+    </section>
+  {% else %}
+    <div class="card empty" style="margin-top:16px">Nothing matches “{{ q }}”. Try “airtime”, “pin” or “statement”.</div>
+  {% endfor %}
+  <p class="card empty" id="no-match" hidden style="margin-top:16px">Nothing matches that. Try “airtime”, “pin” or “statement”.</p>
+  </div>
+</div>
+{% endblock %}

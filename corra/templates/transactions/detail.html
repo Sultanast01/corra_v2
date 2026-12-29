@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% from "_macros.html" import bar, tx_lead, money %}
+{% block title %}Receipt {{ tx.reference }}{% endblock %}
+{% block body %}
+{% set right %}<button class="iconbtn" type="button" data-print aria-label="Print or save as PDF">{{ icon('download', 22) }}</button>{% endset %}
+{{ bar('', url_for('web.transactions'), right) }}
+<div class="stack g8" style="align-items:center;text-align:center;padding:4px 20px 0">
+  <span style="transform:scale(1.2);margin-bottom:6px">{{ tx_lead(tx) }}</span>
+  <b style="font-size:17px">{{ tx.counterparty_name or 'Corra' }}</b>
+  <span style="font-size:40px;line-height:48px{{ ';color:var(--pos)' if tx.is_credit }}">{{ money(tx.amount, 'num') if not tx.is_credit else '' }}{% if tx.is_credit %}<span class="num">+{{ (tx.amount|money_parts)[0] }}<span class="k">{{ (tx.amount|money_parts)[1] }}</span></span>{% endif %}</span>
+  <span class="badge {{ {'successful': 'b-pos', 'pending': 'b-warn', 'failed': 'b-neg', 'reversed': 'b-neg'}[tx.status] }}">{{ icon({'successful': 'check', 'pending': 'clock'}.get(tx.status, 'x'), 12, 'fill') }}{{ 'Completed' if tx.status == 'successful' else tx.status|title }}</span>
+</div>
+<div class="pad stack g12" style="margin-top:20px">
+  {% if tx.type == 'bill' and tx.narration and tx.narration.startswith('Token ') %}
+  <section class="card stack g8"><span class="label">Your electricity token</span>
+    <div class="token">{{ tx.narration.split(' ')[1] }}</div>
+    <div class="hrow between small"><span class="muted">{{ tx.narration.split('· ')[1] }}</span><button class="linkbtn" type="button" data-copy="{{ tx.narration.split(' ')[1] }}" style="font-size:14px">Copy token</button></div></section>
+  {% endif %}
+  <section class="card flush">
+    <div class="kv"><span>Date</span><span>{{ tx.created_at|datetime }}</span></div>
+    {% if tx.counterparty_bank and tx.type != 'bill' %}<div class="kv"><span>{{ 'From' if tx.is_credit else 'To' }}</span><span>{{ tx.counterparty_bank if tx.type in ('transfer_out', 'transfer_in') else (tx|tx_look).sub }}</span></div>{% endif %}
+    {% if tx.counterparty_account %}<div class="kv"><span>{{ 'Meter' if (tx|tx_look).icon == 'lightning' else 'Phone' if tx.type == 'bill' else 'Account' }}</span><span class="acct">{{ tx.counterparty_account }}</span></div>{% endif %}
+    {% if tx.fee %}<div class="kv"><span>Fee</span><span class="tnum">{{ tx.fee }}</span></div>{% endif %}
+    <div class="kv"><span>Category</span><span>{{ tx.category }}</span></div>
+    {% if tx.narration and not tx.narration.startswith('Token ') %}<div class="kv"><span>Note</span><span>{{ tx.narration }}</span></div>{% endif %}
+    <div class="kv"><span>Reference</span><span class="acct">{{ tx.reference }}</span></div>
+    {% if tx.failure_reason %}<div class="kv"><span>Reason</span><span>{{ tx.failure_reason }}</span></div>{% endif %}
+  </section>
+  {% if tx.status == 'pending' %}<div class="notice warn">{{ icon('clock', 20, 'fill') }}<span>Waiting for the other bank. This updates by itself, and you’re refunded automatically if it fails.</span></div>{% endif %}
+  <p class="tiny muted" style="text-align:center">Corra MFB · prototype receipt · no real money moved</p>
+</div>
+{% endblock %}

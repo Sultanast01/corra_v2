@@ -1,0 +1,86 @@
+{% extends "base.html" %}{% from "_macros.html" import setting, csrf, pin_field, activity, toggle, card_art %}
+{% set active_tab = "Cards" %}
+{% block title %}Cards{% endblock %}
+{% block body %}
+<header class="bar"><span style="width:40px"></span><h1 class="title" style="margin:0">Cards</h1><span style="width:40px"></span></header>
+<div class="pad stack g16" style="padding-top:0">
+  <nav class="tabs2" aria-label="Card type">
+    <a href="{{ url_for('web.cards') }}" class="{{ 'on' if tab != 'physical' }}">Virtual card</a>
+    <a href="{{ url_for('web.cards', tab='physical') }}" class="{{ 'on' if tab == 'physical' }}">Physical card</a>
+  </nav>
+  {% if tab == 'physical' %}
+  {% if physical %}
+  <section class="dcard ink" aria-label="Physical card ending {{ physical.last4 }}">
+    <div class="hrow between"><img src="{{ url_for('static', filename='img/corra-mark-white.svg') }}" width="28" height="28" alt="Corra"><span class="tiny" style="font-weight:700;letter-spacing:.06em;opacity:.8">DEBIT · VERVE</span></div>
+    <div class="acct" style="color:#fff;font-size:21px;letter-spacing:.06em;margin-top:auto">{{ physical.masked }}</div>
+    <div class="hrow between small"><span>{{ g.user.full_name|upper }}</span><span>EXP <span class="acct" style="color:#fff">{{ physical.expiry }}</span></span></div>
+  </section>
+  <div class="notice {{ 'warn' if physical.status == 'ordered' else 'good' }}">{{ icon('package', 20, 'fill') }}<span>{% if physical.status == 'ordered' %}<b>On its way.</b> Arrives at {{ physical.delivery_address }} in 3–5 working days.{% else %}Your physical card is active.{% endif %}</span></div>
+  {% else %}
+  {{ card_art(g.user.full_name, label='PHYSICAL · DEBIT') }}
+  <h2 class="h2" style="text-align:center;margin:4px 0 0">Your everyday physical card</h2>
+  <div class="feature-list">
+    <div class="f">{{ icon('package', 22) }}<span><b>Delivered in 3–5 working days</b><span>To your home or office, anywhere in Nigeria.</span></span></div>
+    <div class="f">{{ icon('creditcard', 22) }}<span><b>Spend anywhere</b><span>POS, ATMs and online, on the Verve network.</span></span></div>
+    <div class="f">{{ icon('receipt', 22) }}<span><b>One fee, no surprises</b><span>₦1,500 once. No monthly or maintenance fees.</span></span></div>
+    <div class="f">{{ icon('lockkey', 22) }}<span><b>Stay in control</b><span>Freeze it, switch payments on and off, and set your PIN in the app.</span></span></div>
+  </div>
+  <a class="btn btn-primary block" href="{{ url_for('web.cards_order') }}">Get physical card</a>
+  {% endif %}
+  {% else %}
+  <section class="dcard{{ ' frozen' if virtual.frozen }}" aria-label="Virtual card ending {{ virtual.last4 }}">
+    <div class="hrow between"><img src="{{ url_for('static', filename='img/corra-mark-white.svg') }}" width="28" height="28" alt="Corra"><span class="tiny" style="opacity:.8;font-weight:600;letter-spacing:.06em">VIRTUAL</span></div>
+    {% if details %}
+    <div class="acct" style="color:#fff;font-size:21px;letter-spacing:.06em;margin-top:auto">{{ details.number }}</div>
+    <div class="hrow g20 small" style="opacity:.92"><span>EXP <span class="acct" style="color:#fff">{{ details.expiry }}</span></span><span>CVV <span class="acct" style="color:#fff">{{ details.cvv }}</span></span>
+      <button class="linkbtn" type="button" data-copy="{{ details.number|replace(' ', '') }}" style="color:#fff;margin-left:auto">Copy number</button></div>
+    {% else %}
+    <div class="acct" style="color:#fff;font-size:21px;letter-spacing:.06em;margin-top:auto">{{ virtual.masked }}</div>
+    <div class="hrow between small" style="opacity:.92"><span>{{ g.user.full_name|upper }}</span><span>EXP <span class="acct" style="color:#fff">{{ virtual.expiry }}</span></span></div>
+    {% endif %}
+    {% if virtual.frozen %}<span class="frost">{{ icon('snowflake', 18, 'fill') }}Frozen</span>{% endif %}
+  </section>
+
+  <div class="actions" style="margin-top:-2px">
+    <form method="post" action="{{ url_for('web.cards_freeze') }}" class="act">{{ csrf() }}<input type="hidden" name="kind" value="virtual"><input type="hidden" name="frozen" value="{{ '0' if virtual.frozen else '1' }}">
+      <button type="submit" class="o{{ ' on' if virtual.frozen }}" aria-pressed="{{ 'true' if virtual.frozen else 'false' }}" aria-label="Freeze card">{{ icon('snowflake', 24, 'fill' if virtual.frozen else 'regular') }}</button>{{ 'Unfreeze' if virtual.frozen else 'Freeze' }}</form>
+    <a class="act" href="#details"><span class="o">{{ icon('eye', 24) }}</span>Show details</a>
+    <a class="act" href="{{ url_for('web.cards', tab='physical') }}"><span class="o">{{ icon('creditcard', 24) }}</span>Physical</a>
+    <a class="act" href="{{ url_for('web.limits') }}"><span class="o">{{ icon('gauge', 24) }}</span>Limits</a>
+  </div>
+
+  {% if not details %}
+  <form id="details" method="post" action="{{ url_for('web.cards_details') }}" class="card stack g12" data-once novalidate>
+    {{ csrf() }}<b style="font-size:15px">See the full card number</b>
+    <span class="small muted" style="margin-top:-6px">For safety we only show it after your PIN, and it’s hidden again when you leave this page.</span>
+    <div class="hrow g8" style="align-items:flex-start">{{ pin_field(errors, 'Transaction PIN') }}<button class="btn sm btn-primary" type="submit" style="margin-top:26px">Show</button></div>
+  </form>
+  {% endif %}
+
+  <div class="section"><b>Controls</b></div>
+  <div class="card flush" style="margin-top:-6px">
+    {% for sw, ico, ttl, sub, on in [('online_enabled', 'globe', 'Online payments', 'Netflix, Jumia, Bolt and other websites', virtual.online_enabled), ('abroad_enabled', 'airplanetilt', 'Payments abroad', 'Charged in foreign currency · off by default', virtual.abroad_enabled)] %}
+    <form method="post" action="{{ url_for('web.cards_switch') }}">{{ csrf() }}<input type="hidden" name="switch" value="{{ sw }}"><input type="hidden" name="on" value="{{ '0' if on else '1' }}">
+      {{ setting(ico, ttl, sub, toggle(on, ttl), 'grey') }}</form>
+    {% endfor %}
+  </div>
+
+
+  <div class="section"><b>Card payments</b></div>
+  <div style="margin-top:-18px">{{ activity(payments, 'Nothing paid with this card yet.') }}</div>
+
+  {% if dev_tools %}
+  <form method="post" action="{{ url_for('web.cards_simulate') }}" class="dev" data-once>
+    {{ csrf() }}<b>PROTOTYPE</b>Pretend the card was used, to see freeze and the online switch at work.
+    <div class="hrow g8" style="margin-top:10px">
+      <label class="visually-hidden" for="merchant">Merchant</label>
+      <select class="input" id="merchant" name="merchant" style="height:44px;flex:1">{% for k, m in merchants.items() %}<option value="{{ k }}">{{ m[0] }}{{ ' (online)' if m[2] }}</option>{% endfor %}</select>
+      <label class="visually-hidden" for="sim-amount">Amount</label>
+      <input class="input" id="sim-amount" name="amount" value="2500" inputmode="decimal" style="height:44px;width:96px">
+      <input type="hidden" name="idempotency_key" value="{{ key }}">
+      <button class="btn sm btn-primary" type="submit">Pay</button></div>
+  </form>
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

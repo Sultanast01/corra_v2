@@ -1,0 +1,71 @@
+{% extends "base.html" %}{% from "_macros.html" import money, csrf, activity, mono, card_art %}
+{% set active_tab = "Account" %}
+{% block title %}Rewards{% endblock %}
+{% block body %}
+<header class="bar"><span style="width:40px"></span><h1 class="title" style="margin:0">Rewards</h1>
+  <a class="iconbtn" href="#how" aria-label="How rewards work">{{ icon('info', 22) }}</a></header>
+<div class="pad stack g12" style="padding-top:0">
+  <nav class="tabs2" aria-label="Rewards sections">
+    <a href="{{ url_for('web.rewards') }}" class="{{ 'on' if tab == 'promos' }}"{% if tab == 'promos' %} aria-current="page"{% endif %}>Promos</a>
+    <a href="{{ url_for('web.rewards', tab='referrals') }}" class="{{ 'on' if tab == 'referrals' }}"{% if tab == 'referrals' %} aria-current="page"{% endif %}>Referrals</a>
+  </nav>
+
+  {% if tab == 'promos' %}
+  <section class="card stack g8" style="padding:18px;margin-top:8px">
+    <span class="small" style="color:var(--ink-3)">Available rewards balance</span>
+    <div style="font-size:32px;line-height:40px">{{ money(s.balance) }}</div>
+    <span class="small" style="color:var(--ink-3)">{{ ('%s cashback earned today'|format(s.today_cashback)) if s.today_cashback.kobo else 'No cashback earned today' }}</span>
+    <form method="post" action="{{ url_for('web.rewards_cashout') }}" data-once style="margin-top:8px">{{ csrf() }}<input type="hidden" name="idempotency_key" value="{{ key }}">
+      <button class="btn btn-primary block" type="submit" {{ 'disabled' if not s.balance.kobo }}>Cash out to Main</button></form>
+  </section>
+  <a class="card hrow between" href="#history" style="padding:16px 18px">
+    <span><span class="small" style="color:var(--ink-3);display:block">All-time total rewards</span><b style="font-size:20px" class="tnum">{{ s.all_time }}</b></span>
+    <span class="hrow g4" style="color:var(--brand);font-weight:500;font-size:14px">View history {{ icon('caretright', 16) }}</span></a>
+
+  <div class="svc-head" style="padding-bottom:0"><span>This week’s goals</span><span class="tiny" style="color:var(--ink-3)">Cashback today: {{ rate }}%</span></div>
+  <section class="card" style="padding:4px 16px">
+    {% for gl in goals %}
+    <div class="goal"><span class="art">{{ icon(gl.icon, 26, 'duo') }}</span>
+      <span style="flex:1;min-width:0"><b style="display:block;font-size:15px;line-height:1.3">{{ gl.title }}</b>
+        <span class="small" style="color:var(--ink-3)">{{ gl.detail }}</span>
+        <span class="hrow g8"><span class="bar" style="flex:1" role="img" aria-label="{{ gl.progress }} of {{ gl.target }}"><i style="width:{{ (gl.progress * 100 // gl.target) }}%"></i></span>
+          <span class="tiny tnum" style="color:var(--ink-3);margin-top:8px">{{ '{:,}'.format(gl.progress) }} of {{ '{:,}'.format(gl.target) }}</span></span></span>
+      {% if gl.done %}<span class="go done">{{ icon('check', 16, 'fill') }}</span>{% else %}<a class="go" href="{{ gl.link }}">Go</a>{% endif %}
+    </div>
+    {% endfor %}
+  </section>
+
+  <div class="svc-head" id="history" style="padding-bottom:0"><span>History</span></div>
+  <div style="margin-top:-12px">{{ activity(history, 'Rewards you earn will show up here.') }}</div>
+
+  {% else %}
+  <section class="card stack g8" style="padding:18px;margin-top:8px">
+    <span class="small" style="color:var(--ink-3)">Earned from referrals</span>
+    <div style="font-size:32px;line-height:40px">{{ money(s.referral_total) }}</div>
+    <span class="small" style="color:var(--ink-3)">{{ s.friends }} friend{{ 's' if s.friends != 1 }} joined with your code</span>
+    <div class="code-box" style="margin-top:8px">
+      <span><span class="tiny" style="color:var(--ink-3);display:block">Referral code</span><span class="acct">{{ s.code }}</span></span>
+      <button class="linkbtn hrow g8" type="button" data-share="{{ invite }}" data-share-text="Join me on Corra with my code {{ s.code }}. We both get ₦500 after your first bill of ₦300 or more." style="font-weight:600;font-size:15px">Share {{ icon('sharenetwork', 20, 'fill') }}</button>
+    </div>
+  </section>
+  <div class="svc-head" style="padding-bottom:0"><span>Campaign</span><span class="badge b-pos">Active</span></div>
+  <section class="card" style="padding:0;overflow:hidden">
+    {{ card_art(g.user.full_name, label='', bonus='+₦500 each', height=170) }}
+    <div style="padding:14px 16px 16px"><b style="font-size:16px;display:block">Invite a friend, you both earn ₦500</b>
+      <span class="small" style="color:var(--ink-3)">When they join with your code and pay their first bill of ₦300 or more, you both get ₦500. After that you both earn ₦100 each time they pay a bill of ₦300 or more, up to 5 times.</span></div>
+  </section>
+  {% if friends %}
+  <div class="svc-head" style="padding-bottom:0"><span>Friends who joined</span></div>
+  <div class="card flush">{% for f in friends %}<div class="row">{{ mono(f.full_name) }}<span class="main"><span class="ttl" style="display:block">{{ f.full_name }}</span></span></div>{% endfor %}</div>
+  {% endif %}
+  {% endif %}
+
+  <details class="card" id="how" style="margin-top:4px"><summary style="font-weight:600;cursor:pointer">How rewards work</summary>
+    <ul class="small" style="color:var(--ink-2);padding-left:18px;margin:10px 0 0;line-height:1.6">
+      <li>1% back on airtime, data and electricity, 5% on Wednesdays, up to ₦20 per payment.</li>
+      <li>Weekly goals pay ₦50 each, once per week, as soon as you finish them.</li>
+      <li>Rewards wait in your rewards balance until you cash out. Cashing out is free and instant.</li>
+      <li>This is a prototype: rewards are play money, like the rest of Corra.</li>
+    </ul></details>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% from "_macros.html" import bar, field, csrf %}
+{% set active_tab = "Payments" %}
+{% block title %}Pay for electricity{% endblock %}
+{% block body %}
+{{ bar('Electricity', url_for('web.bills_home')) }}
+<form method="post" data-once novalidate class="pad stack g12" style="padding-top:4px">
+  {{ csrf() }}
+  {% if errors.form %}<div class="notice bad" role="alert">{{ icon('warningcircle', 20, 'fill') }}<span>{{ errors.form }}</span></div>{% endif %}
+  <section class="card stack g16">
+    <div class="field"><label for="disco">Electricity company</label>
+      <select class="input{{ ' bad' if errors.disco }}" id="disco" name="disco">{% for code, name in discos.items() %}<option value="{{ code }}" {{ 'selected' if form.get('disco', 'IKEDC') == code }}>{{ name }} ({{ code }})</option>{% endfor %}</select>
+      {% if errors.disco %}<span class="err" role="alert">{{ errors.disco }}</span>{% endif %}</div>
+    <div class="seg" role="radiogroup" aria-label="Meter type">{% for t in ['prepaid', 'postpaid'] %}
+      <label class="choice" style="flex:1;display:flex"><input type="radio" name="meter_type" value="{{ t }}" {{ 'checked' if form.get('meter_type', 'prepaid') == t }}><span style="flex:1">{{ t|title }}</span></label>{% endfor %}</div>
+    {{ field('meter', 'Meter number', errors, form.get('meter'), 'text', 'On the front of your meter or your last receipt', 'inputmode="numeric" maxlength="13" autocomplete="off"', 'mono-in') }}
+    {% if customer %}<div class="verified">{{ icon('checkcircle', 18, 'fill') }}<span><b>{{ customer.name }}</b><br><span class="small muted">{{ customer.address }}</span></span></div>
+    {% else %}<button class="btn sm btn-soft" type="submit" name="step" value="check" formnovalidate>{{ icon('magnifyingglass', 18) }}Check meter</button>{% endif %}
+  </section>
+  <section class="card stack g8">
+    {{ field('amount', 'Amount (₦)', errors, form.get('amount'), 'text', '₦1,000 to ₦500,000 · ₦209.50 per kWh (Band A)', 'inputmode="decimal" placeholder="5000"') }}
+    <div class="chips" style="flex-wrap:wrap">{% for a in ['2000', '5000', '10000', '20000'] %}<button type="button" class="chip" data-amount="{{ a }}">₦{{ '{:,}'.format(a|int) }}</button>{% endfor %}</div>
+  </section>
+  <div class="notice info small">{{ icon('info', 20, 'fill') }}<span>Your 20-digit token appears on the receipt straight after you pay. Testing? Meter <span class="acct">00000000000</span> isn’t found.</span></div>
+  {% with pay_label = 'Pay and get token' %}{% include "bills/_pay.html" %}{% endwith %}
+</form>
+{% endblock %}

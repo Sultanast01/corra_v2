@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% from "_macros.html" import bar, pin_field, csrf %}
+{% set active_tab = "Cards" %}
+{% block title %}Order a physical card{% endblock %}
+{% block body %}
+{{ bar('Physical card', url_for('web.cards', tab='physical')) }}
+<form method="post" data-once novalidate class="pad stack g12" style="padding-top:4px">
+  {{ csrf() }}<input type="hidden" name="idempotency_key" value="{{ key }}">
+  <section class="dcard ink" aria-hidden="true">
+    <div class="hrow between"><img src="{{ url_for('static', filename='img/corra-mark-white.svg') }}" width="28" height="28" alt=""><span class="tiny" style="font-weight:700;letter-spacing:.06em">DEBIT · VERVE</span></div>
+    <div class="hrow between small" style="margin-top:auto;opacity:.92"><span>{{ g.user.full_name|upper }}</span>{{ icon('wifihigh', 20) }}</div>
+  </section>
+  {% if errors.form %}<div class="notice bad" role="alert">{{ icon('warningcircle', 20, 'fill') }}<span>{{ errors.form }}</span></div>{% endif %}
+  <section class="card stack g12">
+    <div class="kv"><span>Works at</span><span>POS, ATMs and online</span></div>
+    <div class="kv"><span>Delivery</span><span>3–5 working days</span></div>
+    <div class="kv"><span>Card fee</span><span class="tnum">{{ fee }}</span></div>
+  </section>
+  <section class="card stack g16">
+    <div class="field"><label for="address">Delivery address</label>
+      <textarea class="input{{ ' bad' if errors.address }}" id="address" name="address" rows="3" maxlength="160" placeholder="House number, street, area, city" style="height:auto;padding-top:12px">{{ form.get('address', '') }}</textarea>
+      {% if errors.address %}<span class="err" role="alert">{{ errors.address }}</span>{% endif %}</div>
+    {{ pin_field(errors) }}
+  </section>
+  <div class="cta" style="margin:8px -16px 0"><button class="btn btn-primary block" type="submit">Order card · {{ fee }}</button></div>
+</form>
+{% endblock %}

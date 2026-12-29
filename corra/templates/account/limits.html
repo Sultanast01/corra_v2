@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% from "_macros.html" import bar, money %}
+{% set active_tab = "Account" %}
+{% block title %}Limits{% endblock %}
+{% block body %}
+{{ bar('Limits', url_for('web.account')) }}
+{% set limit = g.account.daily_limit %}
+{% set pct = [100, (spent_today.kobo * 100 // limit.kobo) if limit.kobo else 0]|min %}
+<div class="pad stack g16" style="padding-top:4px">
+  <section class="card stack g8" style="padding:18px">
+    <span class="label">Sent today</span>
+    <div style="font-size:30px;line-height:38px">{{ money(spent_today) }} <span class="muted" style="font-size:17px;font-weight:500">of {{ limit|string|replace('.00', '') }}</span></div>
+    <span class="meter" role="img" aria-label="{{ pct }}% of today’s limit used"><i style="width:{{ pct }}%{{ ';background:var(--warn)' if pct >= 80 }}"></i></span>
+    <span class="small muted">Resets at midnight (Lagos time). Moves into your savings pockets don’t count.</span>
+  </section>
+  <div class="section"><b>Account tiers</b></div>
+  <div class="card flush" style="margin-top:-6px">
+    {% for n, need, day, bal in [(1, 'Phone number and name', '₦50,000 a day', '₦300,000 balance'), (2, 'Add your BVN or NIN', '₦200,000 a day', '₦500,000 balance'), (3, 'Add your address and a photo ID', '₦5,000,000 a day', 'No balance limit')] %}
+    {% set t, on = 'Tier ' ~ n, n <= g.account.tier %}
+    <div class="row" style="align-items:flex-start"><span class="cat c-{{ 'brand' if on else 'grey' }}" style="width:36px;height:36px;border-radius:10px" aria-hidden="true">{{ icon('sealcheck' if on else 'lock', 19, 'fill' if on else 'regular') }}</span>
+      <span class="main"><span class="ttl" style="display:block">{{ t }}{% if n == g.account.tier %} <span class="badge b-brand">Current</span>{% endif %}</span><span class="sub" style="display:block;white-space:normal">{{ need }} · {{ day }} · {{ bal }}</span></span></div>
+    {% endfor %}
+  </div>
+  <div class="notice info small">{{ icon('info', 20, 'fill') }}<span>Tiers follow the CBN’s three-level KYC rules. Upgrading isn’t part of this prototype.</span></div>
+</div>
+{% endblock %}

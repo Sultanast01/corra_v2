@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% from "_macros.html" import bigbar, mono, cat %}
+{% set active_tab = "Payments" %}
+{% block title %}Payments{% endblock %}
+{% block body %}
+{% set right %}<a class="iconbtn" href="{{ url_for('web.transactions') }}" aria-label="Activity">{{ icon('receipt', 24) }}</a>{% endset %}
+{{ bigbar('Payments', right) }}
+<div class="pad stack g16">
+  <nav class="actions" aria-label="Ways to pay">
+    <a class="act" href="{{ url_for('web.transfer') }}"><span class="o">{{ icon('bank', 24) }}</span>To bank</a>
+    <a class="act" href="{{ url_for('web.transfer', bank='CORRA') }}"><span class="o"><img src="{{ url_for('static', filename='img/corra-mark.svg') }}" width="24" height="24" alt=""></span>To Corra</a>
+    <a class="act" href="{{ url_for('web.bills_home') }}"><span class="o">{{ icon('receipt', 24) }}</span>Pay bills</a>
+    <a class="act" href="{{ url_for('web.add_money') }}"><span class="o">{{ icon('plus', 24) }}</span>Add money</a>
+  </nav>
+  {% if recent %}
+  <div class="section" style="margin-top:4px"><b>Recent</b></div>
+  <div class="hrow g12" style="margin-top:-4px;overflow-x:auto;padding-bottom:4px">
+    {% for p in recent %}
+    <a class="stack g8" href="{{ url_for('web.transfer', bank=p.bank, account=p.account) }}" style="align-items:center;width:68px;flex:none;text-align:center">
+      {{ mono(p.name, 'lg') }}<span class="tiny" style="font-weight:500;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%">{{ p.name.split()[0]|title }}</span></a>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <div class="section"><b>Saved recipients</b><a href="{{ url_for('web.beneficiaries') }}">Manage</a></div>
+  <div class="card flush" style="margin-top:-6px">
+    {% for b in saved %}
+    <a class="row" href="{{ url_for('web.transfer', beneficiary=b.id) }}">{{ mono(b.name, badge='bank') }}
+      <span class="main"><span class="ttl" style="display:block">{{ b.label }}</span><span class="sub" style="display:block">{{ b.bank_name }} · <span class="acct">{{ b.account_number }}</span></span></span>
+      <span class="chev">{{ icon('caretright', 18) }}</span></a>
+    {% else %}
+    <div class="empty">Save people you pay often and they’ll appear here.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

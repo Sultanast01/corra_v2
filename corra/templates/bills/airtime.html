@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% from "_macros.html" import bar, field, csrf %}
+{% set active_tab = "Payments" %}
+{% block title %}Buy airtime{% endblock %}
+{% block body %}
+{{ bar('Airtime', url_for('web.bills_home')) }}
+<form method="post" data-once novalidate class="pad stack g12" style="padding-top:4px">
+  {{ csrf() }}
+  {% if errors.form %}<div class="notice bad" role="alert">{{ icon('warningcircle', 20, 'fill') }}<span>{{ errors.form }}</span></div>{% endif %}
+  <fieldset class="card" style="border:0;margin:0"><legend class="label" style="float:left;margin-bottom:10px">Network</legend>
+    <div class="chips" style="clear:both;flex-wrap:wrap">{% for code, name in networks.items() %}
+      <label class="chip choice"><input type="radio" name="network" value="{{ code }}" {{ 'checked' if form.get('network', 'MTN') == code }}>{{ name }}</label>{% endfor %}</div>
+    {% if errors.network %}<span class="err" role="alert">{{ errors.network }}</span>{% endif %}
+  </fieldset>
+  <section class="card stack g16">
+    {{ field('phone', 'Phone number', errors, form.get('phone', g.user.phone), 'tel', '', 'inputmode="tel" maxlength="14" autocomplete="tel"', 'mono-in') }}
+    {{ field('amount', 'Amount (₦)', errors, form.get('amount'), 'text', '₦50 to ₦50,000 · no fee', 'inputmode="decimal" placeholder="1000"') }}
+    <div class="chips" style="flex-wrap:wrap;margin-top:-4px">{% for a in amounts %}<button type="button" class="chip" data-amount="{{ a }}">₦{{ '{:,}'.format(a|int) }}</button>{% endfor %}</div>
+  </section>
+  {% with pay_label = 'Buy airtime' %}{% include "bills/_pay.html" %}{% endwith %}
+</form>
+{% endblock %}

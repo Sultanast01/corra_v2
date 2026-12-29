@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% from "_macros.html" import bigbar, money %}
+{% set active_tab = "Savings" %}
+{% block title %}Savings{% endblock %}
+{% block body %}
+{% set right %}<a class="iconbtn" href="{{ url_for('web.savings_new') }}" aria-label="New pocket">{{ icon('plus', 22) }}</a>{% endset %}
+{{ bigbar('Savings', right) }}
+<div class="pad stack g16">
+  <section class="card" style="padding:18px">
+    <span class="label">Total in pockets</span>
+    <div style="font-size:34px;line-height:42px;margin-top:2px">{{ money(total) }}</div>
+    <span class="small muted">Moving money in and out is free and instant. Pockets don’t count towards your daily limit.</span>
+  </section>
+  <div class="pockets">
+    {% for p in pockets %}
+    <a class="pocket" href="{{ url_for('web.savings_pocket', pocket_id=p.id) }}">
+      <span class="cat c-brand" aria-hidden="true">{{ icon(p.icon, 22, 'fill') }}</span>
+      <b>{{ p.name }}</b>
+      <span class="tnum" style="font-size:19px;font-weight:600">{{ p.balance|string|replace('.00', '') }}</span>
+      {% if p.goal %}<span class="meter" role="img" aria-label="{{ p.progress }}% of {{ p.goal }}"><i style="width:{{ p.progress }}%"></i></span>
+      <span class="tiny muted">{{ p.progress }}% of {{ p.goal|string|replace('.00', '') }}</span>
+      {% else %}<span class="tiny muted">No goal</span>{% endif %}
+    </a>
+    {% endfor %}
+    <a class="pocket add" href="{{ url_for('web.savings_new') }}"><span class="cat c-grey" aria-hidden="true">{{ icon('plus', 22) }}</span><b>New pocket</b><span class="tiny muted">Rent, fees, a trip…</span></a>
+  </div>
+</div>
+{% endblock %}

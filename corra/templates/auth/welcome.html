@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% from "_macros.html" import mono, cat %}
+{% block title %}Welcome{% endblock %}{% block app_class %}white{% endblock %}
+{% block body %}
+<div style="padding:22px 20px 0;display:flex;align-items:center;gap:8px">
+  <img src="{{ url_for('static', filename='img/corra-mark.svg') }}" width="28" height="28" alt="">
+  <span style="font-family:Manrope,var(--font-ui);font-weight:800;font-size:24px;letter-spacing:-.05em">corra<span style="color:var(--accent)">.</span></span>
+</div>
+<div class="hero rise" aria-hidden="true">
+  <svg class="hero-cowries" viewBox="0 0 360 340" preserveAspectRatio="xMidYMid slice">
+    {% for x, y, r, o in [(300, 40, 20, 0.16), (330, 140, -30, 0.10), (40, 300, 25, 0.12), (318, 300, 60, 0.18), (20, 120, -15, 0.08)] %}
+    <g transform="translate({{ x }} {{ y }}) rotate({{ r }})" opacity="{{ o }}"><ellipse rx="26" ry="30" fill="#fff"/><path d="M-10 0 C 2 -4, 14 -4, 26 -4 L 26 4 C 14 4, 2 4, -10 0 Z" fill="var(--brand)"/></g>
+    {% endfor %}
+  </svg>
+  <span class="hero-glow"></span>
+  <div class="card" style="position:absolute;left:24px;right:24px;top:28px">
+    <div class="hrow between"><span class="label">Main account</span><span class="badge b-grey">NGN</span></div>
+    <div style="font-size:30px;margin-top:6px" class="num">₦248,620<span class="k">.50</span></div>
+    <div class="hrow g8" style="margin-top:12px"><span class="btn sm btn-accent" style="flex:1">{{ icon('plus', 18, 'fill') }}Add money</span><span class="btn sm btn-soft" style="flex:1">{{ icon('paperplanetilt', 18) }}Send</span></div>
+  </div>
+  <div class="card" style="position:absolute;left:36px;right:16px;top:206px;padding:4px 14px">
+    <div class="row">{{ cat('in', 'arrowdownleft') }}<span class="main"><span class="ttl" style="display:block">Brightpath Ltd</span><span class="sub" style="display:block">Salary · 8:02 AM</span></span><span class="amt pos">+₦350,000</span></div>
+  </div>
+  <div class="card" style="position:absolute;left:16px;right:36px;top:282px;padding:4px 14px">
+    <div class="row">{{ cat('bill', 'lightning') }}<span class="main"><span class="ttl" style="display:block">Ibadan Electric</span><span class="sub" style="display:block">Token sent</span></span><span class="amt">−₦15,000</span></div>
+  </div>
+</div>
+<div style="padding:28px 20px 0" class="rise rise-2">
+  <h1 class="h1">Banking that keeps up <span style="color:var(--brand)">with you</span></h1>
+  <p class="lead" style="margin-top:10px">Send to any Nigerian bank in seconds, pay bills, and save for the things that matter.</p>
+</div>
+<div class="cta" style="margin-top:28px">
+  <a class="btn btn-accent block" href="{{ url_for('web.register') }}">Open an account</a>
+  <a class="btn btn-line block" href="{{ url_for('web.login') }}">Log in</a>
+  <p class="tiny muted" style="text-align:center;margin-top:4px">Prototype for coursework. No real money moves.</p>
+</div>
+{% endblock %}

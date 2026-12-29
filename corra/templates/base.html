@@ -1,0 +1,58 @@
+{% from "_macros.html" import tabbar %}{#- A page shows the tab bar by setting active_tab at its top: {% set active_tab = "Home" %} -#}
+{% set active_tab = active_tab|default(none) %}<!doctype html>
+<html lang="en" data-theme="indigo">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3B2FC9">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}Corra{% endblock %} · Corra</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/corra-mark.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Manrope:wght@800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/corra.css') }}">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+{% if show_splash %}
+<div class="splash" id="splash" role="presentation" aria-hidden="true" data-splash>
+  <span class="ripple"></span><span class="ripple r2"></span>
+  <div class="stage">
+    <div class="lockup">
+      <span class="mark-wrap">
+        <span class="halo"></span>
+        <svg class="splash-mark" viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="inner" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F7A08A"/><stop offset=".5" stop-color="var(--accent)"/><stop offset=".8" stop-color="var(--brand-700)"/><stop offset=".855" stop-color="var(--brand-700)" stop-opacity="0"/></linearGradient>
+            <radialGradient id="pearl" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#FFE3DA"/><stop offset="1" stop-color="#F0A48F"/></radialGradient>
+          </defs>
+          <ellipse class="shell-body" cx="60" cy="60" rx="50" ry="56" fill="#fff"/>
+          <ellipse class="shell-shine" cx="42" cy="36" rx="16" ry="9" fill="#EEF0FF"/>
+          <path class="slit" d="M44 60 C 64 52.5, 90 52, 112 52 L 121 52 L 121 68 L 112 68 C 90 68, 64 67.5, 44 60 Z" fill="url(#inner)"/>
+          <circle class="pearl" cx="86" cy="60" r="6" fill="url(#pearl)"/>
+          {% for x, ys in [(62, (50.2, 61.8)), (74, (48.4, 63.6)), (86, (47.1, 64.9)), (98, (46.3, 65.7))] %}{% set i = loop.index0 %}
+            {% for y in ys %}<rect class="tooth {{ 'up' if loop.first else 'down' }}" x="{{ x }}" y="{{ y }}" width="4" height="8" rx="2" fill="var(--brand)" style="animation-delay: {{ '%.2f'|format(0.30 + i * 0.05 + loop.index0 * 0.02) }}s, {{ '%.2f'|format(0.62 + i * 0.03) }}s"/>{% endfor %}
+          {% endfor %}
+        </svg>
+        {% for a in range(0, 360, 30) %}<span class="spark{{ ' coral' if loop.index is odd }}" style="--a: {{ a + 8 }}deg; --d: {{ 78 + (loop.index0 % 3) * 16 }}px; animation-delay: {{ '%.2f'|format(0.92 + (loop.index0 % 4) * 0.025) }}s"></span>{% endfor %}
+      </span>
+      <span class="word">{% for ch in 'corra' %}<span style="animation-delay: {{ '%.2f'|format(1.32 + loop.index0 * 0.05) }}s">{{ ch }}</span>{% endfor %}<span class="dot">.</span></span>
+    </div>
+    <div class="tag">Money that’s yours to keep</div>
+  </div>
+</div>
+{% endif %}
+<div class="app {% block app_class %}{% endblock %}{% if g.user and active_tab %} has-tabs{% endif %}">
+  <div id="offline" class="offline" role="status" hidden>You’re offline. Balances may be out of date.</div>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<div class="flashes">{% for cat, msg in messages %}
+      <div class="notice {{ {'success': 'good', 'danger': 'bad', 'warning': 'warn'}.get(cat, 'info') }}" role="status">{{ icon({'success': 'checkcircle', 'danger': 'warningcircle', 'warning': 'warning'}.get(cat, 'info'), 20, 'fill') }}<span>{{ msg }}</span></div>
+    {% endfor %}</div>{% endif %}
+  {% endwith %}
+  <main id="main">{% block body %}{% endblock %}</main>
+</div>
+{% if g.user and active_tab %}{{ tabbar(active_tab) }}{% endif %}
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

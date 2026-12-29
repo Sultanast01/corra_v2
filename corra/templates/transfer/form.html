@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% from "_macros.html" import bar, csrf %}
+{% block title %}Send money{% endblock %}
+{% block body %}
+{{ bar('Send to ' ~ ('Corra' if form.get('bank_code') == 'CORRA' else 'a bank'), url_for('web.payments')) }}
+<form id="transfer-form" method="post" action="{{ url_for('web.transfer_review') }}" data-once novalidate class="pad stack g12" style="padding-top:4px">
+  {{ csrf() }}
+  {% if errors.get('form') %}<div class="notice bad" role="alert">{{ icon('warningcircle', 20, 'fill') }}<span>{{ errors.form }}</span></div>{% endif %}
+  <section class="card stack g16">
+    <div class="field"><label for="bank_code">Bank</label>
+      <select class="input{{ ' bad' if errors.bank_code }}" id="bank_code" name="bank_code" required>
+        <option value="">Choose a bank</option>
+        {% for b in banks %}<option value="{{ b.code }}" {{ 'selected' if form.get('bank_code') == b.code }}>{{ b.name }}</option>{% endfor %}
+      </select>
+      {% if errors.bank_code %}<span class="err" role="alert">{{ errors.bank_code }}</span>{% endif %}</div>
+    <div class="field"><label for="account_number">Account number</label>
+      <input class="input mono-in{{ ' bad' if errors.account_number }}" id="account_number" name="account_number" inputmode="numeric" maxlength="10" placeholder="0123456789" value="{{ form.get('account_number', '') }}" autocomplete="off" required>
+      {% if errors.account_number %}<span class="err" role="alert">{{ errors.account_number }}</span>{% endif %}
+      <div id="name-result" aria-live="polite"></div></div>
+  </section>
+  <section class="card" style="text-align:center;padding:18px 16px 14px">
+    <label for="amount" class="label">Amount</label>
+    <div class="amount-in"><span aria-hidden="true">₦</span><input class="input{{ ' bad' if errors.amount }}" id="amount" name="amount" inputmode="decimal" placeholder="0" value="{{ form.get('amount', '') }}" autocomplete="off" required></div>
+    {% if errors.amount %}<span class="err" role="alert">{{ errors.amount }}</span>
+    {% else %}<span class="small muted">Balance <span class="tnum">{{ g.account.balance }}</span> · Corra to Corra is free</span>{% endif %}
+    <div class="chips" style="justify-content:center;margin-top:12px;flex-wrap:wrap">{% for a in ['1000', '5000', '10000', '25000'] %}<button type="button" class="chip" data-amount="{{ a }}">₦{{ '{:,}'.format(a|int) }}</button>{% endfor %}</div>
+  </section>
+  <section class="card stack g16">
+    <div class="field"><label for="category">What’s it for?</label>
+      <select class="input" id="category" name="category">{% for c in categories %}<option {{ 'selected' if form.get('category', 'Other') == c }}>{{ c }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="narration">Note (optional)</label>
+      <input class="input" id="narration" name="narration" maxlength="100" value="{{ form.get('narration', '') }}" placeholder="e.g. Rent share"></div>
+    <label class="hrow between" style="font-size:15px;font-weight:500;cursor:pointer">Save as a recipient <input type="checkbox" value="1" name="save" style="width:22px;height:22px;accent-color:var(--brand)"></label>
+  </section>
+  <div class="notice info small">{{ icon('info', 20, 'fill') }}<span>Testing? Account <span class="acct">0000000000</span> isn’t found, <span class="acct">1111111111</span> fails and is refunded, amounts ending in ₦…99 stay pending.</span></div>
+  <div class="cta" style="margin:8px -16px 0"><button class="btn btn-primary block" type="submit">Continue</button></div>
+</form>
+{% endblock %}

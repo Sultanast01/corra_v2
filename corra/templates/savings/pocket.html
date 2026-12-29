@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% from "_macros.html" import bar, money, csrf, field, activity %}
+{% set active_tab = "Savings" %}
+{% block title %}{{ pocket.name }}{% endblock %}
+{% block body %}
+{{ bar(pocket.name, url_for('web.savings')) }}
+<div class="pad stack g16" style="padding-top:4px">
+  <section class="card stack g8" style="padding:20px;align-items:center;text-align:center">
+    <span class="cat c-brand lg" aria-hidden="true">{{ icon(pocket.icon, 26, 'fill') }}</span>
+    <div style="font-size:38px;line-height:46px;margin-top:4px">{{ money(pocket.balance) }}</div>
+    {% if pocket.goal %}
+    <span class="meter" style="width:100%;margin-top:4px" role="img" aria-label="{{ pocket.progress }}% of goal"><i style="width:{{ pocket.progress }}%"></i></span>
+    <span class="small muted">{{ pocket.progress }}% of {{ pocket.goal }}{% if pocket.progress >= 100 %} · goal reached{% endif %}</span>
+    {% else %}<span class="small muted">Pocket <span class="acct">{{ pocket.account_number }}</span></span>{% endif %}
+  </section>
+
+  {% set dir = direction|default('in') %}
+  <form method="post" action="{{ url_for('web.savings_move', pocket_id=pocket.id) }}" class="card stack g12" data-once novalidate>
+    {{ csrf() }}<input type="hidden" name="idempotency_key" value="{{ key }}">
+    <div class="seg" role="radiogroup" aria-label="Direction">
+      <label class="choice" style="flex:1;display:flex"><input type="radio" name="direction" value="in" {{ 'checked' if dir == 'in' }}><span style="flex:1">Add money</span></label>
+      <label class="choice" style="flex:1;display:flex"><input type="radio" name="direction" value="out" {{ 'checked' if dir == 'out' }}><span style="flex:1">Move to Main</span></label></div>
+    {{ field('amount', 'Amount (₦)', errors, '', 'text', 'Main balance ' ~ g.account.balance, 'inputmode="decimal" placeholder="5000"') }}
+    <button class="btn btn-primary block" type="submit">Move money</button>
+  </form>
+
+  <div class="section"><b>History</b></div>
+  <div style="margin-top:-18px">{{ activity(history, 'Nothing moved yet.') }}</div>
+
+  <details class="card">
+    <summary style="font-weight:600;cursor:pointer">Edit pocket</summary>
+    <form method="post" action="{{ url_for('web.savings_edit', pocket_id=pocket.id) }}" class="stack g12" style="margin-top:12px" novalidate>
+      {{ csrf() }}
+      {{ field('name', 'Name', {}, pocket.name, 'text', '', 'maxlength="30"') }}
+      {{ field('goal', 'Goal (optional)', {}, pocket.goal.naira if pocket.goal else '', 'text', '', 'inputmode="decimal"') }}
+      <div class="iconpick">{% for i in icons %}<label class="choice" title="{{ i }}"><input type="radio" name="icon" value="{{ i }}" {{ 'checked' if pocket.icon == i }}><span class="visually-hidden">{{ i }}</span>{{ icon(i, 22, 'fill') }}</label>{% endfor %}</div>
+      <button class="btn sm btn-soft" type="submit">Save changes</button>
+    </form>
+  </details>
+  <form method="post" action="{{ url_for('web.savings_close', pocket_id=pocket.id) }}" data-confirm="Close {{ pocket.name }}? Anything in it moves back to Main.">
+    {{ csrf() }}<input type="hidden" name="idempotency_key" value="{{ key }}">
+    <button class="btn btn-soft btn-neg block" type="submit">{{ icon('trash', 18) }}Close pocket</button></form>
+</div>
+{% endblock %}

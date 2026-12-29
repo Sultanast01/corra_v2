@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% from "_macros.html" import bar, setting, csrf %}
+{% block title %}Add money{% endblock %}
+{% block body %}
+{{ bar('Add money', url_for('web.home')) }}
+<div class="pad stack g16" style="padding-top:4px">
+  <section class="card" style="padding:18px">
+    <span class="label">Send a transfer from any bank to</span>
+    <div class="acct" style="font-size:32px;font-weight:600;margin-top:6px;letter-spacing:.02em">{{ g.account.account_number }}</div>
+    <div style="margin-top:10px">
+      <div class="kv"><span>Bank</span><span>Corra MFB</span></div>
+      <div class="kv"><span>Account name</span><span>{{ g.account.account_name }}</span></div>
+      <div class="kv"><span>Arrives</span><span>Usually within a minute</span></div>
+    </div>
+    <div class="hrow g8" style="margin-top:14px"><button class="btn sm btn-tint" type="button" style="flex:1" data-copy="Corra MFB · {{ g.account.account_number }} · {{ g.account.account_name }}">{{ icon('copy', 18) }}Copy details</button></div>
+  </section>
+  {% if dev_tools %}
+  <form method="post" class="dev" data-once>
+    {{ csrf() }}<b>PROTOTYPE</b>Simulate a transfer in from another bank. No real money is involved.
+    <div class="hrow g8" style="margin-top:10px"><label class="visually-hidden" for="amount">Amount</label>
+      <input class="input" id="amount" name="amount" value="50000" inputmode="decimal" style="height:44px">
+      <button class="btn sm btn-primary" type="submit">Add test money</button></div>
+  </form>
+  {% endif %}
+  <div class="section"><b>Need to move money out?</b></div>
+  <div class="card flush" style="margin-top:-6px">
+    {{ setting('bank', 'Send to your own bank account', 'Like any transfer · ₦10–₦50 fee', 'chev', 'grey', url_for('web.transfer')) }}
+    {{ setting('piggybank', 'Move money from savings', 'Free and instant', 'chev', 'brand', url_for('web.savings')) }}
+  </div>
+</div>
+{% endblock %}

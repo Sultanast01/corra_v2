@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}{% block app_class %}white{% endblock %}
+{% block body %}
+<div class="stack g12" style="min-height:86vh;justify-content:center;text-align:center;padding:0 28px">
+  <img src="{{ url_for('static', filename='img/corra-mark.svg') }}" width="56" height="56" alt="" style="margin:0 auto 8px">
+  <h1 class="h2">{{ title }}</h1>
+  <p class="lead">{{ message }}</p>
+  <div class="stack g8" style="margin-top:12px">
+    <a class="btn btn-primary block" href="{{ url_for('web.index') }}" data-back>Go back</a>
+    <a class="btn btn-soft block" href="{{ url_for('web.index') }}">Home</a>
+  </div>
+  <p class="tiny muted">Error {{ code }}</p>
+</div>
+{% endblock %}

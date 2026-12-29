@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_macros.html" import bar, csrf, pin_field %}
+{% block title %}Transaction PIN{% endblock %}{% block app_class %}white{% endblock %}
+{% block body %}
+{{ bar('', None, '<span class="tiny muted" style="width:40px;text-align:right">2 of 2</span>') }}
+<form method="post" class="pad stack g20" data-once novalidate style="padding-top:8px">
+  {{ csrf() }}
+  <div><h1 class="h1">Create your transaction PIN</h1><p class="lead" style="margin-top:8px">You’ll enter these 4 digits to approve every payment. Avoid 1234, 0000 or your birth year.</p></div>
+  {{ pin_field(errors, 'New PIN', 'pin') }}
+  {{ pin_field(errors, 'Confirm PIN', 'confirm_pin') }}
+  <div class="notice info">{{ icon('lockkey', 20, 'fill') }}<span>3 wrong tries lock payments for 30 minutes, so nobody can guess it.</span></div>
+  <button class="btn btn-primary block" type="submit">Set PIN</button>
+</form>
+{% endblock %}

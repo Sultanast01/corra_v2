@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% from "_macros.html" import bar, mono, csrf %}
+{% set active_tab = "Payments" %}
+{% block title %}Recipients{% endblock %}
+{% block body %}
+{{ bar('Saved recipients', url_for('web.payments')) }}
+<div class="pad stack g16" style="padding-top:4px">
+  <div class="card flush">
+    {% for b in items %}
+    <details class="ben">
+      <summary class="row">{{ mono(b.name, badge='bank') }}
+        <span class="main"><span class="ttl" style="display:block">{{ b.label }}</span><span class="sub" style="display:block">{{ b.bank_name }} · <span class="acct">{{ b.account_number }}</span></span></span>
+        <a class="btn sm btn-tint" href="{{ url_for('web.transfer', beneficiary=b.id) }}" style="height:36px;padding:0 14px">Send</a>
+        <span class="chev" aria-label="More options for {{ b.label }}">{{ icon('dotsthree', 22) }}</span></summary>
+      <div class="stack g8" style="padding:0 0 14px 56px">
+        <form method="post" action="{{ url_for('web.beneficiary_edit', ben_id=b.id) }}" class="hrow g8">{{ csrf() }}
+          <label class="visually-hidden" for="nick{{ b.id }}">Nickname</label>
+          <input class="input" style="height:40px;flex:1" id="nick{{ b.id }}" name="nickname" value="{{ b.nickname or '' }}" maxlength="40" placeholder="Nickname">
+          <button class="btn sm btn-soft" style="height:40px" type="submit">Save</button></form>
+        <form method="post" action="{{ url_for('web.beneficiary_delete', ben_id=b.id) }}" data-confirm="Remove {{ b.label }}?">{{ csrf() }}
+          <button class="linkbtn" type="submit" style="color:var(--neg);font-size:14px">{{ icon('trash', 16) }} Remove</button></form>
+      </div>
+    </details>
+    {% else %}<div class="empty">No saved recipients yet.</div>{% endfor %}
+  </div>
+
+  <form method="post" class="card stack g12" data-once novalidate>
+    {{ csrf() }}<b style="font-size:15px">Add a recipient</b>
+    <div class="field"><label for="bank_code">Bank</label>
+      <select class="input{{ ' bad' if errors.bank_code }}" id="bank_code" name="bank_code"><option value="">Choose a bank</option>{% for bk in banks %}<option value="{{ bk.code }}">{{ bk.name }}</option>{% endfor %}</select>
+      {% if errors.bank_code %}<span class="err" role="alert">{{ errors.bank_code }}</span>{% endif %}</div>
+    <div class="field"><label for="account_number">Account number</label>
+      <input class="input mono-in{{ ' bad' if errors.account_number }}" id="account_number" name="account_number" inputmode="numeric" maxlength="10">
+      {% if errors.account_number %}<span class="err" role="alert">{{ errors.account_number }}</span>{% endif %}</div>
+    <div class="field"><label for="nickname">Nickname (optional)</label><input class="input" id="nickname" name="nickname" maxlength="40"></div>
+    <button class="btn btn-primary block" type="submit">Verify and save</button>
+  </form>
+
+  <form method="post" action="{{ url_for('web.beneficiary_import') }}" enctype="multipart/form-data" class="card stack g8" data-once>
+    {{ csrf() }}<b style="font-size:15px">Import from a CSV file</b>
+    <span class="small muted">Columns: <span class="acct">name, bank_code, account_number, nickname</span>. Bank codes: 058 GTBank, 044 Access, 999992 Opay, CORRA…</span>
+    <div class="hrow g8"><label class="visually-hidden" for="file">CSV file</label><input class="input" style="height:auto;padding:10px;flex:1" type="file" id="file" name="file" accept=".csv,text/csv">
+      <button class="btn sm btn-soft" type="submit" aria-label="Import">{{ icon('uploadsimple', 18) }}</button></div>
+  </form>
+</div>
+{% endblock %}

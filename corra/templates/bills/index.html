@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "_macros.html" import bar, cat, activity %}
+{% set active_tab = "Payments" %}
+{% block title %}Bills &amp; airtime{% endblock %}
+{% block body %}
+{{ bar('Bills & airtime', url_for('web.payments')) }}
+<div class="pad stack g16" style="padding-top:4px">
+  <div class="tiles">
+    {% for ep, ttl, sub, ico in [('web.bills_airtime', 'Airtime', 'MTN, Airtel, Glo, 9mobile', 'devicemobile'), ('web.bills_data', 'Data', 'Daily, weekly and monthly plans', 'wifihigh'), ('web.bills_electricity', 'Electricity', 'Prepaid token or postpaid bill', 'lightning')] %}
+    <a class="tile" href="{{ url_for(ep) }}">{{ cat('bill', ico, True) }}<span class="t" style="margin-top:10px">{{ ttl }}</span><span class="s">{{ sub }}</span></a>
+    {% endfor %}
+    <div class="tile" style="background:var(--sunk);box-shadow:none">{{ cat('grey', 'television', True) }}<span class="t" style="margin-top:10px;color:var(--ink-2)">TV &amp; internet</span><span class="s">Coming soon</span></div>
+  </div>
+  <div class="section"><b>Recent bills</b>{% if recent %}<a href="{{ url_for('web.transactions', kind='bills') }}">See all</a>{% endif %}</div>
+  <div style="margin-top:-18px">{{ activity(recent, 'Bills you pay will show up here.') }}</div>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% from "_macros.html" import bar, field, csrf %}
+{% set active_tab = "Account" %}
+{% block title %}Personal details{% endblock %}
+{% block body %}
+{{ bar('Personal details', url_for('web.account')) }}
+<div class="pad stack g16" style="padding-top:4px">
+  <form method="post" class="card stack g16" novalidate data-once>
+    {{ csrf() }}<input type="hidden" name="action" value="profile">
+    {{ field('full_name', 'Full name', errors, g.user.full_name, 'text', '', 'autocomplete="name" maxlength="80"') }}
+    <div class="field"><label for="phone">Phone number</label><input class="input mono-in" id="phone" value="{{ g.user.phone }}" disabled aria-describedby="phone-help"><span class="help" id="phone-help">This is how you log in, so it can’t be changed here.</span></div>
+    {{ field('email', 'Email (optional)', errors, g.user.email, 'email', 'For receipts and getting back into your account', 'autocomplete="email"') }}
+    <button class="btn btn-primary block" type="submit">Save details</button>
+  </form>
+  <form method="post" class="card stack g16" novalidate data-once>
+    {{ csrf() }}<input type="hidden" name="action" value="password">
+    <b style="font-size:15px">Change password</b>
+    {{ field('current_password', 'Current password', errors, '', 'password', '', 'autocomplete="current-password"') }}
+    {{ field('new_password', 'New password', errors, '', 'password', '8+ characters with a capital letter and a number', 'autocomplete="new-password"') }}
+    <button class="btn btn-soft block" type="submit">Change password</button>
+  </form>
+  <div class="card flush">
+    <div class="kv"><span>Account number</span><span class="acct">{{ g.account.account_number }}</span></div>
+    <div class="kv"><span>Daily limit</span><span>{{ g.account.daily_limit }} · {{ spent_today }} used today</span></div>
+  </div>
+</div>
+{% endblock %}

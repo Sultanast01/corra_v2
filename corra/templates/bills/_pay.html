@@ -1,0 +1,5 @@
+{# Shared bottom of every bill form: errors, PIN, pay button. #}
+{% from "_macros.html" import pin_field, csrf %}
+<input type="hidden" name="idempotency_key" value="{{ key }}">
+{{ pin_field(errors) }}
+<div class="cta" style="margin:8px -16px 0"><button class="btn btn-primary block" type="submit">{{ pay_label }}</button></div>

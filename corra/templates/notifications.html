@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% from "_macros.html" import bar, cat, csrf %}
+{% block title %}Notifications{% endblock %}
+{% block body %}
+{% set mark %}<form method="post">{{ csrf() }}<button class="linkbtn" type="submit" style="font-size:14px">Mark all read</button></form>{% endset %}
+{{ bar('Notifications', url_for('web.home'), mark) }}
+<div class="pad stack g12">
+  <nav class="seg" aria-label="Filter">
+    {% for k, label in [(None, 'All'), ('money', 'Money'), ('security', 'Security'), ('bill', 'Bills'), ('reward', 'Rewards')] %}
+    <a href="{{ url_for('web.notifications', kind=k) }}" style="display:flex"><span class="{{ 'on' if kind == k }}" style="flex:1"{% if kind == k %} aria-current="true"{% endif %}>{{ label }}</span></a>
+    {% endfor %}
+  </nav>
+  {% set looks = {'money': ('in', 'arrowdownleft'), 'security': ('neg', 'shieldcheck'), 'savings': ('brand', 'piggybank'), 'bill': ('bill', 'lightning'), 'card': ('grey', 'creditcard'), 'reward': ('warn', 'gift')} %}
+  {% for label, rows in items|groupby_day %}
+  <div class="day"><span>{{ label }}</span></div>
+  <div class="card flush" style="margin-top:-8px;padding-left:22px">
+    {% for n in rows %}
+    <a class="row" href="{{ n.link or '#' }}" style="align-items:flex-start;position:relative">
+      {% if n.unread %}<i style="position:absolute;left:-12px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--brand)" aria-label="Unread"></i>{% endif %}
+      {% set look = looks.get(n.kind, ('grey', 'bell')) %}{{ cat(look[0], look[1]) }}
+      <span class="main"><span class="ttl" style="display:block;white-space:normal;font-weight:{{ 600 if n.unread else 500 }}">{{ n.title }}</span>
+        <span class="sub" style="display:block;white-space:normal">{{ n.body }}</span>
+        <span class="tiny muted" style="display:block;margin-top:4px">{{ n.created_at|datetime('%I:%M %p') }}</span></span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card empty">{{ cat('grey', 'bell', True) }}You’re all caught up.</div>
+  {% endfor %}
+</div>
+{% endblock %}

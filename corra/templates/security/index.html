@@ -1,0 +1,55 @@
+{% extends "base.html" %}{% from "_macros.html" import bar, setting, csrf, pin_field, field %}
+{% set active_tab = "Account" %}
+{% block title %}Security centre{% endblock %}
+{% block body %}
+{{ bar('Security centre', url_for('web.account')) }}
+{% set frozen = g.account.status != 'active' %}
+<div class="pad stack g16" style="padding-top:4px">
+  <section class="card hrow g16" style="padding:18px">
+    <span class="score" style="--p:{{ checklist.done * 100 // checklist.items|length }}" role="img" aria-label="{{ checklist.done }} of {{ checklist.items|length }} done"><b>{{ checklist.done }}/{{ checklist.items|length }}</b></span>
+    <span><b style="font-size:17px;display:block">{{ 'You’re well protected' if checklist.done == checklist.items|length else 'A few things to tighten' }}</b>
+      <span class="small muted">Corra checks these every time you open this page.</span></span>
+  </section>
+  <div class="card flush">
+    {% for title, detail, ok in checklist.items %}
+    {{ setting('check' if ok else 'warning', title, detail, '', 'in' if ok else 'warn') }}
+    {% endfor %}
+  </div>
+
+  <div class="section"><b>Signed-in devices</b></div>
+  <div class="card flush" style="margin-top:-6px">
+    {% for d in devices %}
+    <div class="row">
+      <span class="cat c-grey" style="width:36px;height:36px;border-radius:10px" aria-hidden="true">{{ icon('devicemobile' if 'Android' in d.device or 'iPhone' in d.device else 'desktop', 19) }}</span>
+      <span class="main"><span class="ttl" style="display:block">{{ d.device }}</span><span class="sub" style="display:block">{{ 'This device' if d.current else 'Last active ' ~ d.last_seen|datetime('%d %b, %I:%M %p') }}{{ ' · ' ~ d.ip if d.ip }}</span></span>
+      {% if d.current %}<span class="badge b-pos">Now</span>{% else %}
+      <form method="post" action="{{ url_for('web.security_device_logout', session_id=d.id) }}">{{ csrf() }}<button class="linkbtn" type="submit" style="color:var(--neg);font-size:14px">Log out</button></form>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% if devices|length > 1 %}<form method="post" action="{{ url_for('web.security_logout_others') }}" style="margin-top:-6px">{{ csrf() }}<button class="btn sm btn-soft block" type="submit">Log out all other devices</button></form>{% endif %}
+
+  <div class="section"><b>Change transaction PIN</b></div>
+  <form method="post" action="{{ url_for('web.security_pin') }}" class="card stack g12" style="margin-top:-6px" novalidate data-once>
+    {{ csrf() }}
+    {{ pin_field(errors, 'Current PIN', 'current_pin') }}
+    <div class="hrow g12" style="align-items:flex-start">{{ pin_field(errors, 'New PIN', 'new_pin') }}{{ pin_field(errors, 'Confirm', 'confirm_pin') }}</div>
+    <button class="btn btn-soft block" type="submit">Change PIN</button>
+  </form>
+
+  <div class="section"><b>{{ 'Unfreeze account' if frozen else 'Freeze account' }}</b></div>
+  {% if frozen %}
+  <form method="post" action="{{ url_for('web.security_unfreeze') }}" class="card stack g12" style="margin-top:-6px" novalidate data-once>
+    {{ csrf() }}<div class="notice bad">{{ icon('snowflake', 20, 'fill') }}<span>Your account is frozen. Money can still come in, but nothing can leave.</span></div>
+    {{ field('password', 'Your password', errors, '', 'password', 'We ask for your password, not your PIN, in case your PIN was what leaked', 'autocomplete="current-password"') }}
+    <button class="btn btn-primary block" type="submit">Unfreeze account</button>
+  </form>
+  {% else %}
+  <form method="post" action="{{ url_for('web.security_freeze') }}" class="card stack g12" style="margin-top:-6px" novalidate data-once data-confirm="Freeze your account? Transfers, bills and card payments will stop until you unfreeze it.">
+    {{ csrf() }}<span class="small muted">Lost your phone or seen something you don’t recognise? Freezing stops all transfers, bills and card payments straight away.</span>
+    {{ pin_field({'pin': errors.freeze_pin} if errors.freeze_pin else {}, 'Transaction PIN') }}
+    <button class="btn btn-soft btn-neg block" type="submit">{{ icon('snowflake', 18) }}Freeze my account</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

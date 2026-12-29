@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% from "_macros.html" import money %}
+{% block title %}Transfer {{ tx.status }}{% endblock %}{% block app_class %}white{% endblock %}
+{% block body %}
+{% set cfg = {
+  'successful': ('var(--pos)', 'check', 'Transfer successful', 'is on its way to ' ~ tx.counterparty_name ~ '. ' ~ (tx.counterparty_bank ~ ' usually confirms in a few seconds.' if tx.counterparty_bank != 'Corra' else 'It’s already in their account.')),
+  'pending': ('var(--warn)', 'clock', 'Transfer pending', 'The bank hasn’t confirmed yet. Most pending transfers complete within 30 minutes. If it fails, you’re refunded automatically.'),
+  'failed': ('var(--neg)', 'x', 'Transfer failed', (tx.failure_reason or 'The bank declined it')|replace('.', '') ~ '. You haven’t been charged.'),
+}[tx.status] %}
+<div style="padding:72px 24px 0;text-align:center" class="stack g12">
+  <span class="status-ring" style="background:{{ cfg[0] }}">{{ icon(cfg[1], 44, 'fill') }}</span>
+  <h1 class="h2" style="margin-top:8px">{{ cfg[2] }}</h1>
+  <span style="font-size:44px;line-height:50px">{{ money(tx.amount) }}</span>
+  <p class="lead">{{ cfg[3] }}</p>
+</div>
+<div class="card" style="margin:24px 16px 0;background:var(--sunk);padding:6px 16px">
+  <div class="kv"><span>To</span><span>{{ tx.counterparty_name }}</span></div>
+  <div class="kv"><span>Bank</span><span>{{ tx.counterparty_bank }}</span></div>
+  <div class="kv"><span>Fee</span><span class="tnum">{{ tx.fee }}</span></div>
+  <div class="kv"><span>Reference</span><span class="acct">{{ tx.reference }}</span></div>
+</div>
+<div class="cta"><div class="hrow g8"><a class="btn btn-soft" style="flex:1" href="{{ url_for('web.transaction_detail', tx_id=tx.id) }}">{{ icon('receipt', 18) }}View receipt</a><a class="btn btn-primary" style="flex:1" href="{{ url_for('web.home') }}">Done</a></div></div>
+{% endblock %}
